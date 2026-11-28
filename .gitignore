@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# TypeScript / Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+
+# Logs & Cache
+logs/
+*.log
+npm-debug.log*
+.npm
+
+# macOS system files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor / IDE settings
+.vscode/
+.idea/

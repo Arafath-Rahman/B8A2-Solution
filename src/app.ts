@@ -1,6 +1,6 @@
 import cors from "cors";
 import express, { Application } from "express";
-import globalErrorHandler from "./middlewares/error.middleware";
+import { globalErrorHandler } from "./middlewares/error.middleware";
 import { authRoute } from "./modules/auth/auth.route";
 
 const app: Application = express();

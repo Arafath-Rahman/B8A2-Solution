@@ -6,3 +6,5 @@ export interface IUser {
   password: string;
   role?: userRole;
 }
+
+export interface IUserLogin extends Pick<IUser, "email" | "password"> {}

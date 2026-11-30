@@ -1,10 +1,14 @@
-import { Request, Response } from "express";
-import { RegisterUserInput } from "../../middlewares/zod.middleware";
+import { NextFunction, Request, Response } from "express";
+import {
+  LoginUserInput,
+  RegisterUserInput,
+} from "../../middlewares/zod.middleware";
 import { authService } from "./auth.service";
 
 const registerUser = async (
   req: Request<{}, {}, RegisterUserInput>,
   res: Response,
+  next: NextFunction,
 ) => {
   try {
     const { email } = req.body;
@@ -13,9 +17,6 @@ const registerUser = async (
       res.status(409).json({
         success: false,
         message: "email already registered",
-        errors: [
-          { field: "email", message: `'${email}' email already registered` },
-        ],
       });
     } else {
       const result = await authService.registerUserIntoDB(req.body);
@@ -27,14 +28,28 @@ const registerUser = async (
       });
     }
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-      error: error,
+    next(error);
+  }
+};
+
+const loginUser = async (
+  req: Request<{}, {}, LoginUserInput>,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const result = await authService.loginUserFromDB(req.body);
+    res.status(200).json({
+      success: true,
+      message: "Login successful",
+      data: result,
     });
+  } catch (error) {
+    next(error);
   }
 };
 
 export const authController = {
   registerUser,
+  loginUser,
 };

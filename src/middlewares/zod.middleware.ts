@@ -39,7 +39,13 @@ export const registerUserSchema = z.object({
     .default("attendee"),
 });
 
+export const loginUserSchema = registerUserSchema.pick({
+  email: true,
+  password: true,
+});
+
 export type RegisterUserInput = z.infer<typeof registerUserSchema>;
+export type LoginUserInput = z.infer<typeof loginUserSchema>;
 
 export const validateReqBody =
   (schema: z.ZodType) =>

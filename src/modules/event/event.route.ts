@@ -4,6 +4,7 @@ import {
   createEventSchema,
   eventIdParamSchema,
   getAllEventsQuerySchema,
+  updateEventSchema,
   validateParams,
   validateQuery,
   validateReqBody,
@@ -30,6 +31,21 @@ router.get(
   "/:id",
   validateParams(eventIdParamSchema),
   eventController.getEventById,
+);
+
+router.patch(
+  "/:id",
+  validateParams(eventIdParamSchema),
+  validateReqBody(updateEventSchema),
+  auth(USER_ROLES.organizer),
+  eventController.updateEvent,
+);
+
+router.delete(
+  "/:id",
+  validateParams(eventIdParamSchema),
+  auth(USER_ROLES.organizer),
+  eventController.deleteEvent,
 );
 
 export const eventRoute = router;

@@ -45,26 +45,32 @@ export const loginUserSchema = registerUserSchema.pick({
 });
 
 export const createEventSchema = z.object({
-  title: z.string({
-    error: (issue) =>
-      issue.input === undefined
-        ? "Title is required"
-        : "Title must be a string",
-  }),
+  title: z
+    .string({
+      error: (issue) =>
+        issue.input === undefined
+          ? "Title is required"
+          : "Title must be a string",
+    })
+    .min(1, "Title can not be empty"),
 
-  description: z.string({
-    error: (issue) =>
-      issue.input === undefined
-        ? "Description is required"
-        : "Description must be a string",
-  }),
+  description: z
+    .string({
+      error: (issue) =>
+        issue.input === undefined
+          ? "Description is required"
+          : "Description must be a string",
+    })
+    .min(1, "Description can not be empty"),
 
-  category: z.string({
-    error: (issue) =>
-      issue.input === undefined
-        ? "Category is required"
-        : "Category must be a string",
-  }),
+  category: z
+    .string({
+      error: (issue) =>
+        issue.input === undefined
+          ? "Category is required"
+          : "Category must be a string",
+    })
+    .min(1, "Category can not be empty"),
 
   date: z.iso
     .datetime({
@@ -119,11 +125,41 @@ export const eventIdParamSchema = z.object({
     .positive({ error: "Event ID must be a positive number" }),
 });
 
+export const updateEventSchema = createEventSchema
+  .partial()
+  .refine((data) => Object.values(data).some((val) => val !== undefined), {
+    error: "empty body",
+  });
+
+export const bookEventSchema = z.object({
+  event_id: z
+    .number({
+      error: (issue) =>
+        issue.input === undefined
+          ? "Event ID is required"
+          : "Event ID must be a number",
+    })
+    .int({ error: "Event ID must be a whole number" })
+    .positive({ error: "Event ID must be a positive number" }),
+
+  tickets_booked: z
+    .number({
+      error: (issue) =>
+        issue.input === undefined
+          ? "Tickets booked is required"
+          : "Tickets booked must be a number",
+    })
+    .int({ error: "Tickets booked must be a whole number" })
+    .positive({ error: "Must book at least 1 ticket" }),
+});
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type RegisterUserInput = z.infer<typeof registerUserSchema>;
 export type LoginUserInput = z.infer<typeof loginUserSchema>;
 export type GetAllEventsQuery = z.infer<typeof getAllEventsQuerySchema>;
 export type EventIdParam = z.infer<typeof eventIdParamSchema>;
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+export type bookEventInput = z.infer<typeof bookEventSchema>;
 
 export const validateReqBody =
   (schema: z.ZodType) =>

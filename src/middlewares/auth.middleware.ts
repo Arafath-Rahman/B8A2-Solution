@@ -17,10 +17,12 @@ const auth = (...roles: Role[]) => {
         throw new AppError("missing/invalid token", 401);
       }
 
-      const decoded = jwt.verify(
-        token as string,
-        config.jwt_secret,
-      ) as JwtPayload;
+      let decoded;
+      try {
+        decoded = jwt.verify(token as string, config.jwt_secret) as JwtPayload;
+      } catch (error) {
+        throw new AppError("missing/invalid token", 401);
+      }
 
       const user = await pool.query(`SELECT * FROM users WHERE id=$1`, [
         decoded.id,

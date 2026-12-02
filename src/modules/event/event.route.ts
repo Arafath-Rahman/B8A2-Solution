@@ -2,8 +2,8 @@ import { Router } from "express";
 import auth from "../../middlewares/auth.middleware";
 import {
   createEventSchema,
-  eventIdParamSchema,
   getAllEventsQuerySchema,
+  idParamSchema,
   updateEventSchema,
   validateParams,
   validateQuery,
@@ -27,15 +27,11 @@ router.get(
   eventController.getAllEvents,
 );
 
-router.get(
-  "/:id",
-  validateParams(eventIdParamSchema),
-  eventController.getEventById,
-);
+router.get("/:id", validateParams(idParamSchema), eventController.getEventById);
 
 router.patch(
   "/:id",
-  validateParams(eventIdParamSchema),
+  validateParams(idParamSchema),
   validateReqBody(updateEventSchema),
   auth(USER_ROLES.organizer),
   eventController.updateEvent,
@@ -43,7 +39,7 @@ router.patch(
 
 router.delete(
   "/:id",
-  validateParams(eventIdParamSchema),
+  validateParams(idParamSchema),
   auth(USER_ROLES.organizer),
   eventController.deleteEvent,
 );

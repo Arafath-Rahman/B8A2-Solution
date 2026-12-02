@@ -2,10 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { JwtPayload } from "jsonwebtoken";
 import { pool } from "../../config/db";
 import { AppError } from "../../middlewares/error.middleware";
-import {
-  EventIdParam,
-  GetAllEventsQuery,
-} from "../../middlewares/zod.middleware";
+import { GetAllEventsQuery, idParam } from "../../middlewares/zod.middleware";
 import { eventService } from "./event.service";
 
 const createEvent = async (req: Request, res: Response, next: NextFunction) => {
@@ -48,7 +45,7 @@ const getEventById = async (
   next: NextFunction,
 ) => {
   try {
-    const { id } = res.locals.params as EventIdParam;
+    const { id } = res.locals.params as idParam;
     const result = await pool.query(`SELECT * FROM events WHERE id=$1`, [id]);
     if (result.rows.length === 0) {
       throw new AppError(`event not found`, 404);
@@ -67,7 +64,7 @@ const getEventById = async (
 
 const updateEvent = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { id } = res.locals.params as EventIdParam;
+    const { id } = res.locals.params as idParam;
     const event = await pool.query(`SELECT * FROM events WHERE id=$1`, [id]);
 
     if (event.rows.length === 0) {
@@ -92,7 +89,7 @@ const updateEvent = async (req: Request, res: Response, next: NextFunction) => {
 
 const deleteEvent = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { id } = res.locals.params as EventIdParam;
+    const { id } = res.locals.params as idParam;
     const event = await pool.query(`SELECT * FROM events WHERE id=$1`, [id]);
 
     if (event.rows.length === 0) {

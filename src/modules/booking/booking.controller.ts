@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { JwtPayload } from "jsonwebtoken";
+import { idParam } from "../../middlewares/zod.middleware";
 import { bookService } from "./booking.service";
 
 const bookEventTickets = async (
@@ -42,7 +43,29 @@ const getUserBookings = async (
   }
 };
 
+const cancelBooking = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id } = res.locals.params as idParam;
+    const result = await bookService.cancelBookingFromDB(
+      id,
+      req.user as JwtPayload,
+    );
+    res.status(200).json({
+      success: true,
+      message: "Booking cancelled successfully",
+      data: result.rows[0],
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const bookingController = {
   bookEventTickets,
   getUserBookings,
+  cancelBooking,
 };

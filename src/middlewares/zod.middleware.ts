@@ -118,11 +118,11 @@ export const getAllEventsQuerySchema = z.object({
     .optional(),
 });
 
-export const eventIdParamSchema = z.object({
+export const idParamSchema = z.object({
   id: z.coerce
-    .number({ error: "Event ID must be a valid number" })
-    .int({ error: "Event ID must be an integer" })
-    .positive({ error: "Event ID must be a positive number" }),
+    .number({ error: "ID must be a valid number" })
+    .int({ error: "ID must be an integer" })
+    .positive({ error: "ID must be a positive number" }),
 });
 
 export const updateEventSchema = createEventSchema
@@ -157,7 +157,7 @@ export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type RegisterUserInput = z.infer<typeof registerUserSchema>;
 export type LoginUserInput = z.infer<typeof loginUserSchema>;
 export type GetAllEventsQuery = z.infer<typeof getAllEventsQuerySchema>;
-export type EventIdParam = z.infer<typeof eventIdParamSchema>;
+export type idParam = z.infer<typeof idParamSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type bookEventInput = z.infer<typeof bookEventSchema>;
 

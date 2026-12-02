@@ -65,13 +65,60 @@ const getUserBookingsFromDB = async (user: JwtPayload) => {
                 FROM bookings b
                 INNER JOIN events e ON b.event_id = e.id
                 WHERE b.attendee_id = $1
+                ORDER BY created_at DESC
         `,
     [user.id],
   );
   return result;
 };
 
+const cancelBookingFromDB = async (id: number, user: JwtPayload) => {
+  const result = await pool.query(`SELECT * FROM bookings WHERE id=$1`, [id]);
+  if (result.rowCount === 0) {
+    throw new AppError("booking not found", 404);
+  }
+
+  if (user.id !== result.rows[0].attendee_id) {
+    throw new AppError("booking belongs to another user", 403);
+  }
+
+  if (result.rows[0].status === "cancelled") {
+    throw new AppError("already cancelled", 409);
+  }
+
+  const event = await pool.query(`SELECT * FROM events WHERE id=$1`, [
+    result.rows[0].event_id,
+  ]);
+  if (Date.parse(event.rows[0].date) < Date.now()) {
+    throw new AppError("event already passed", 400);
+  }
+
+  const updatedBooking = await pool.query(
+    `
+    UPDATE bookings SET 
+        status = 'cancelled'
+    WHERE id = $1 RETURNING *;
+    `,
+    [id],
+  );
+  console.log(
+    event.rows[0].available_seats + updatedBooking.rows[0].tickets_booked,
+    event.rows[0].id,
+  );
+
+  const updatedEvent = await pool.query(
+    `
+    UPDATE events SET available_seats = available_seats + $1
+        WHERE id = $2;
+    `,
+    [updatedBooking.rows[0].tickets_booked, event.rows[0].id],
+  );
+
+  return updatedBooking;
+};
+
 export const bookService = {
   bookEventIntoDB,
   getUserBookingsFromDB,
+  cancelBookingFromDB,
 };

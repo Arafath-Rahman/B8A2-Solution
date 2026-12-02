@@ -8,292 +8,185 @@
 
 ## 🔗 Quick Links
 
-- **Live Deployment URL:** [api_domain_url](https://your-api-domain.com)
-- **Interview Video:** [Watch Video 1](https://google.com), [Watch Video 2](https://google.com)
+- **Live Deployment URL:** [Deployed API URL](https://b8-a2-solution.vercel.app/)
+- **Interview Video:** [1. RBAC](https://drive.google.com/file/d/1KsMi4D2mDwNwmtCQP6RQ2FqoysIcW4IT/view?usp=sharing), [2. SQL Injections](https://drive.google.com/file/d/1mx3jO9KSnkrAb15rKN-7GDfBbUZh0y-g/view?usp=sharing)
 
 ---
 
-## 📖 Project Overview
+## 🛠️ Tech Stack & Architecture
 
-Explain the system's purpose, key business logic, and architecture in 3–5 concise bullet points:
-
-- **Core Functionality:** Describe main features (e.g., JWT authentication with role-based access control, resource CRUD operations, pagination, filtering).
-- **Architecture:** Built using a **Feature-Based Modular Layered Architecture** (`Routes` → `Zod Validation` → `Controllers` → `Services` → `Database`) for clean separation of concerns and maintainability.
-- **Type Safety & Validation:** End-to-end strict TypeScript combined with runtime schema and environment validation via **Zod**.
-- **Error Handling:** Centralized global error handler returning standardized HTTP status codes and consistent JSON error payloads.
+- **Runtime & Language:** Node.js (LTS), TypeScript (`strict: true`)
+- **Framework:** Express 5.x (Modular & Layered Architecture: `Route → Controller → Service`)
+- **Database:** PostgreSQL using native `pg` connection pooling & parameterized queries
+- **Security & Validation:** `jsonwebtoken` (JWT), `bcrypt`, `zod`, centralized `AppError` handling
 
 ---
 
-## 🛠️ Tech Stack
+## 🚀 Setup & Installation
 
-- **Runtime:** Node.js
-- **Language:** TypeScript (Strict Mode)
-- **Framework:** Express.js
-- **Validation:** Zod
-- **Database:** _PostgreSQL with NeonDB_
-- **Authentication:** _JSON Web Tokens (JWT) & bcrypt_
-
----
-
-## 📁 Project Structure
-
-```text
-EventHive
-|    src/
-|    ├── config/          # Zod-validated environment variables & database connection
-|    ├── common/          # Shared middlewares (auth, error handler, validate) & utilities
-|    │   └── middlewares/
-|    │   └── utils/
-|    │   └── types/
-|    ├── modules/         # Feature-based domain modules (auth, users, events, bookings etc.)
-|    │   └── auth/
-|    │       ├── auth.routes.ts
-|    │       ├── auth.controller.ts
-|    │       ├── auth.service.ts
-|    │       └── auth.repository.ts
-|    │   └── users/
-|    │       ├── user.routes.ts
-|    │       ├── user.controller.ts
-|    │       ├── user.service.ts
-|    │       └── user.repository.ts
-|    │   └── events/
-|    │       ├── event.routes.ts
-|    │       ├── event.controller.ts
-|    │       ├── event.service.ts
-|    │       └── event.repository.ts
-|    │   └── bookings/
-|    │       ├── booking.routes.ts
-|    │       ├── booking.controller.ts
-|    │       ├── booking.service.ts
-|    │       └── booking.repository.ts
-|    ├── app.ts           # Express app configuration & route mounting
-|    └── server.ts        # Server entry point
-├── .env
-├── .env.example
-├── .gitignore
-├── package.json
-└── tsconfig.json
-```
-
----
-
-## 🚀 Local Setup & Installation
-
-### Prerequisites
-
-- **Node.js** (`v22+` or `v24+` LTS recommended)
-- **npm** (`v10+`)
-- **Database** _PostgreSQL/NeonDB instance_
-
-### Step-by-Step Setup
-
-1. **Clone the repository:**
+1. **Clone the repository**
 
    ```bash
-   git clone https://github.com
-   cd your-repo-name
+   git clone https://github.com/Arafath-Rahman/B8A2-Solution
+   cd B8A2-Solution
    ```
 
-2. **Install dependencies:**
+2. **Install dependencies**
 
    ```bash
    npm install
    ```
 
-3. **Configure environment variables:**
-   Copy the example environment file and populate your local credentials:
+3. **Configure environment variables**
+   Create a `.env` file in the root directory based on `.env.example`:
 
-   ```bash
-   cp .env.example .env
+   ```env
+   PORT=5000
+   DATABASE_URL=postgresql://user:password@host:5432/eventhive
+   JWT_SECRET=your_super_secret_jwt_key
+   JWT_EXPIRES_IN=7d
    ```
 
-4. **Start the development server:**
+4. **Run the application**
+
    ```bash
+   # Development
    npm run dev
+
+   # Production build
+   npm run build && npm start
    ```
-   The API will be available at `http://localhost:5000/api/v1`.
 
 ---
 
-## 🔐 Environment Variables (`.env.example`)
+## 🔐 Authentication & Headers
 
-Create a `.env` file in the root directory based on `.env.example`. All variables are validated at startup via `src/config/env.ts`:
+Protected endpoints require a valid JWT token passed via the `Authorization` header:
 
-```env
-# Server Configuration
-NODE_ENV=development
-PORT=5000
+- `Authorization: Bearer <JWT_TOKEN>` or `Authorization: <JWT_TOKEN>`
 
-# Database
-DATABASE_URL=postgresql://user:password@localhost:5432/mydb?schema=public
+### Roles
 
-# Authentication & Security
-JWT_SECRET=your_super_secret_jwt_key_min_16_chars
-JWT_EXPIRES_IN=7d
-
-# CORS
-CORS_ORIGIN=http://localhost:3000
-```
-
-| Variable         | Required |    Default    | Description                                                   |
-| :--------------- | :------: | :-----------: | :------------------------------------------------------------ |
-| `NODE_ENV`       |    No    | `development` | Application environment (`development`, `production`, `test`) |
-| `PORT`           |    No    |    `5000`     | Port number the HTTP server listens on                        |
-| `DATABASE_URL`   | **Yes**  |       —       | Database connection string                                    |
-| `JWT_SECRET`     | **Yes**  |       —       | Secret key used to sign JWT tokens (min 16 characters)        |
-| `JWT_EXPIRES_IN` |    No    |     `7d`      | Expiration window for access tokens                           |
+- **`attendee`**: Browse/search events, book tickets, view and cancel own bookings.
+- **`organizer`**: All attendee permissions (except booking own events), plus create, update, and delete own events.
 
 ---
 
-## 📡 API Endpoint Documentation
+## 🌐 API Endpoints Reference
 
-**Base URL:** `https://your-api-domain.com` (or `http://localhost:5000/api/v1`)
+### Standard Response Formats
 
-### Authentication Header
-
-For protected endpoints, include the Bearer token in the `Authorization` header:
-
-```http
-Authorization: Bearer <your_access_token>
-```
-
-### Standard Response Format
-
-All API responses follow a predictable JSON envelope:
-
-**Success Response:**
+**Success:**
 
 ```json
 {
   "success": true,
-  "message": "Operation completed successfully",
+  "message": "Operation description",
   "data": {}
 }
 ```
 
-**Error Response:**
+**Error:**
 
 ```json
 {
   "success": false,
-  "message": "Validation failed",
-  "errors": [
-    {
-      "field": "body.email",
-      "message": "Invalid email address"
-    }
-  ]
+  "message": "Error description",
+  "errors": [{ "field": "field_name", "message": "Validation message" }]
 }
 ```
 
 ---
 
-### Endpoints Summary
+### 🔹 Authentication Module
 
-| Method   | Endpoint         |  Access   | Description                          |
-| :------- | :--------------- | :-------: | :----------------------------------- |
-| `GET`    | `/health`        |  Public   | Health check endpoint                |
-| `POST`   | `/auth/register` |  Public   | Register a new user account          |
-| `POST`   | `/auth/login`    |  Public   | Authenticate user & return JWT       |
-| `GET`    | `/users/me`      | Protected | Get currently logged-in user profile |
-| `PATCH`  | `/users/:id`     | Protected | Update user details                  |
-| `DELETE` | `/users/:id`     |   Admin   | Delete a user account                |
+| Method | Endpoint              | Access | Description                                         |
+| :----- | :-------------------- | :----- | :-------------------------------------------------- |
+| `POST` | `/api/v1/auth/signup` | Public | Register a new user (`role` defaults to `attendee`) |
+| `POST` | `/api/v1/auth/login`  | Public | Authenticate user and receive JWT token             |
 
----
+#### 1. `POST /api/v1/auth/signup`
 
-### Detailed Endpoints
+- **Body:** `{ "name": "Sarah Connor", "email": "sarah@eventhive.com", "password": "securePassword123", "role": "organizer" }`
+- **Responses:** `201 Created` | `400 Bad Request` | `409 Conflict` (Email exists)
 
-#### 1. Register User
+#### 2. `POST /api/v1/auth/login`
 
-- **Endpoint:** `POST /auth/register`
-- **Access:** Public
-- **Request Body:**
-  ```json
-  {
-    "name": "Arafath Apon",
-    "email": "arafath@example.com",
-    "password": "StrongPassword123!"
-  }
-  ```
-- **Success Response (`201 Created`):**
-  ```json
-  {
-    "success": true,
-    "message": "User registered successfully",
-    "data": {
-      "id": "usr_123456",
-      "name": "Arafath Apon",
-      "email": "arafath@example.com",
-      "role": "USER",
-      "createdAt": "2026-11-29T00:00:00.000Z"
-    }
-  }
-  ```
-- **Error Responses:** `400 Bad Request` (Zod validation error), `409 Conflict` (Email already exists).
+- **Body:** `{ "email": "sarah@eventhive.com", "password": "securePassword123" }`
+- **Responses:** `200 OK` (Returns `token` & `user`) | `400 Bad Request` | `401 Unauthorized`
 
 ---
 
-#### 2. Login User
+### 🔹 Events Module
 
-- **Endpoint:** `POST /auth/login`
-- **Access:** Public
-- **Request Body:**
+| Method   | Endpoint             | Access              | Description                                        |
+| :------- | :------------------- | :------------------ | :------------------------------------------------- |
+| `POST`   | `/api/v1/events`     | `organizer`         | Create a new event                                 |
+| `GET`    | `/api/v1/events`     | Public              | List all events (supports `?search=keyword`)       |
+| `GET`    | `/api/v1/events/:id` | Public              | Get single event details with organizer info       |
+| `PATCH`  | `/api/v1/events/:id` | `organizer` (Owner) | Update event fields & recalculate available seats  |
+| `DELETE` | `/api/v1/events/:id` | `organizer` (Owner) | Delete event (blocked if confirmed bookings exist) |
+
+#### 3. `POST /api/v1/events`
+
+- **Body:**
   ```json
   {
-    "email": "arafath@example.com",
-    "password": "StrongPassword123!"
+    "title": "TypeScript Advanced Architecture",
+    "description": "Deep dive into enterprise TS patterns.",
+    "category": "tech",
+    "date": "2026-12-10T10:00:00.000Z",
+    "location": "Dhaka Tech Hub",
+    "total_seats": 50,
+    "price": 1500.0
   }
   ```
-- **Success Response (`200 OK`):**
-  ```json
-  {
-    "success": true,
-    "message": "Login successful",
-    "data": {
-      "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-      "user": {
-        "id": "usr_123456",
-        "name": "Arafath Apon",
-        "email": "arafath@example.com"
-      }
-    }
-  }
-  ```
-- **Error Responses:** `400 Bad Request`, `401 Unauthorized` (Invalid credentials).
+- **Responses:** `201 Created` | `400 Bad Request` | `401 Unauthorized` | `403 Forbidden`
+
+#### 4. `GET /api/v1/events`
+
+- **Query Params:** `search` (optional) — Case-insensitive partial match on `title` or `description`. Defaults to newest first (`created_at DESC`).
+- **Responses:** `200 OK`
+
+#### 5. `GET /api/v1/events/:id`
+
+- **Responses:** `200 OK` (Includes nested `organizer` object) | `400 Bad Request` | `404 Not Found`
+
+#### 6. `PATCH /api/v1/events/:id`
+
+- **Body (any subset):** `{ "title": "TypeScript Masterclass", "total_seats": 60 }`
+- **Rules:** Adjusts `available_seats = new_total_seats - sold_tickets`. Rejects with `400` if `total_seats` is less than tickets already sold.
+- **Responses:** `200 OK` | `400 Bad Request` | `401 Unauthorized` | `403 Forbidden` | `404 Not Found`
+
+#### 7. `DELETE /api/v1/events/:id`
+
+- **Rules:** Rejects with `400` if confirmed bookings exist. Cascades deletion to cancelled bookings.
+- **Responses:** `200 OK` (`"data": null`) | `400 Bad Request` | `401 Unauthorized` | `403 Forbidden` | `404 Not Found`
 
 ---
 
-#### 3. Get Current User Profile
+### 🔹 Bookings Module
 
-- **Endpoint:** `GET /users/me`
-- **Access:** Protected (Requires Bearer Token)
-- **Success Response (`200 OK`):**
-  ```json
-  {
-    "success": true,
-    "message": "Profile fetched successfully",
-    "data": {
-      "id": "usr_123456",
-      "name": "Arafath Apon",
-      "email": "arafath@example.com",
-      "role": "USER"
-    }
-  }
-  ```
-- **Error Responses:** `401 Unauthorized` (Missing or invalid token).
+| Method  | Endpoint                      | Access                | Description                                  |
+| :------ | :---------------------------- | :-------------------- | :------------------------------------------- |
+| `POST`  | `/api/v1/bookings`            | Authenticated         | Book tickets for an upcoming event           |
+| `GET`   | `/api/v1/bookings`            | Authenticated         | Get logged-in user's booking history         |
+| `PATCH` | `/api/v1/bookings/:id/cancel` | Authenticated (Owner) | Cancel a confirmed booking and restore seats |
 
----
+#### 8. `POST /api/v1/bookings`
 
-## 🧪 Available Scripts
+- **Body:** `{ "event_id": 1, "tickets_booked": 2 }`
+- **Rules:** Decrements `available_seats` and calculates `total_price = event.price * tickets_booked`. Organizers cannot book their own events (`403`). Cannot book past events or exceed available seats (`400`).
+- **Responses:** `201 Created` | `400 Bad Request` | `401 Unauthorized` | `403 Forbidden` | `404 Not Found`
 
-| Command         | Description                                                 |
-| :-------------- | :---------------------------------------------------------- |
-| `npm run dev`   | Starts the development server with hot-reload (`tsx watch`) |
-| `npm run build` | Compiles TypeScript (`src/`) into JavaScript (`dist/`)      |
-| `npm start`     | Runs the compiled production server (`node dist/server.js`) |
-| `npm test`      | Runs the test suite                                         |
+#### 9. `GET /api/v1/bookings`
 
----
+- **Responses:** `200 OK` (Returns user's bookings newest first with nested `event` details) | `401 Unauthorized`
+
+#### 10. `PATCH /api/v1/bookings/:id/cancel`
+
+- **Rules:** Marks booking `cancelled` and restores `tickets_booked` to `available_seats`. Rejects if already cancelled (`409`) or event has passed (`400`).
+- **Responses:** `200 OK` | `400 Bad Request` | `401 Unauthorized` | `403 Forbidden` | `404 Not Found` | `409 Conflict`
 
 ## 👤 Author
 

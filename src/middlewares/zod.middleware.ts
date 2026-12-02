@@ -104,9 +104,26 @@ export const createEventSchema = z.object({
     .nonnegative({ error: "Price cannot be negative" }),
 });
 
+export const getAllEventsQuerySchema = z.object({
+  search: z
+    .string({ error: "Search query must be a string" })
+    .trim()
+    .transform((val) => (val === "" ? undefined : val))
+    .optional(),
+});
+
+export const eventIdParamSchema = z.object({
+  id: z.coerce
+    .number({ error: "Event ID must be a valid number" })
+    .int({ error: "Event ID must be an integer" })
+    .positive({ error: "Event ID must be a positive number" }),
+});
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type RegisterUserInput = z.infer<typeof registerUserSchema>;
 export type LoginUserInput = z.infer<typeof loginUserSchema>;
+export type GetAllEventsQuery = z.infer<typeof getAllEventsQuerySchema>;
+export type EventIdParam = z.infer<typeof eventIdParamSchema>;
 
 export const validateReqBody =
   (schema: z.ZodType) =>
@@ -128,5 +145,51 @@ export const validateReqBody =
     }
 
     req.body = result.data;
+    next();
+  };
+
+export const validateQuery =
+  (schema: z.ZodType) =>
+  (req: Request, res: Response, next: NextFunction): void => {
+    const result = schema.safeParse(req.query);
+
+    if (!result.success) {
+      const errors = result.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      }));
+
+      res.status(400).json({
+        success: false,
+        message: "Invalid query parameters",
+        errors,
+      });
+      return;
+    }
+
+    res.locals.query = result.data;
+    next();
+  };
+
+export const validateParams =
+  (schema: z.ZodType) =>
+  (req: Request, res: Response, next: NextFunction): void => {
+    const result = schema.safeParse(req.params);
+
+    if (!result.success) {
+      const errors = result.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      }));
+
+      res.status(400).json({
+        success: false,
+        message: "invalid id",
+        errors,
+      });
+      return;
+    }
+
+    res.locals.params = result.data;
     next();
   };
